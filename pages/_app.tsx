@@ -19,23 +19,23 @@ import { getDefaultWallets, RainbowKitProvider } from '@rainbow-me/rainbowkit';
 import '@rainbow-me/rainbowkit/styles.css';
 
 import { arbitrum, bsc, gnosis, optimism, polygon } from 'viem/chains';
-import { z } from 'zod';
 import { useIsMounted } from '../hooks';
 
-const walletConnectProjectId = z
-  .string()
-  .parse(process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID);
+const walletConnectProjectId =
+  process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID ?? '';
 
 const { chains, publicClient } = configureChains(
   [mainnet, polygon, optimism, arbitrum, bsc, gnosis],
   [publicProvider()],
 );
 
-const { connectors } = getDefaultWallets({
-  appName: 'Drain',
-  projectId: walletConnectProjectId,
-  chains,
-});
+const { connectors } = walletConnectProjectId
+  ? getDefaultWallets({
+      appName: 'Drain',
+      projectId: walletConnectProjectId,
+      chains,
+    })
+  : { connectors: [] };
 
 const wagmiConfig = createConfig({
   autoConnect: true,
