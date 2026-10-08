@@ -2,7 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { z } from 'zod';
 import { Tokens } from '../../../../src/fetch-tokens';
 import { blacklistAddresses } from '../../../../src/token-lists';
-const COVALENT_API_KEY = z.string().parse(process.env.COVALENT_API_KEY);
+const COVALENT_API_KEY = process.env.COVALENT_API_KEY;
 type ChainName =
   | 'eth-mainnet'
   | 'matic-mainnet'
@@ -86,6 +86,13 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   try {
+    if (!COVALENT_API_KEY) {
+      return res.status(503).json({
+        success: false,
+        error: 'Token data service is not configured',
+      });
+    }
+
     const { chainId, evmAddress } = requestQuerySchema.parse(req.query);
 
     const response = await fetchTokens(chainId, evmAddress);
